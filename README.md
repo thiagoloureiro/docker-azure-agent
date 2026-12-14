@@ -1,5 +1,10 @@
 # docker-azure-agent
 
+[![Release](https://img.shields.io/github/v/release/thiagoloureiro/docker-azure-agent?logo=github&label=release)](https://github.com/thiagoloureiro/docker-azure-agent/releases/latest)
+[![Agent](https://img.shields.io/docker/v/thiagoguaru/docker-azure-agent?logo=docker&label=agent)](https://hub.docker.com/r/thiagoguaru/docker-azure-agent)
+[![DinD](https://img.shields.io/docker/v/thiagoguaru/docker-azure-agent-dind?logo=docker&label=dind)](https://hub.docker.com/r/thiagoguaru/docker-azure-agent-dind)
+[![Helm](https://img.shields.io/badge/helm-chart-0F1689?logo=helm&logoColor=white)](https://thiagoloureiro.github.io/docker-azure-agent/)
+
 Self-hosted [Azure Pipelines](https://azure.microsoft.com/products/devops/pipelines) agents as containers. The DinD image runs a Docker daemon inside the agent so a job can `docker build` and `docker run`.
 
 Images on Docker Hub:
