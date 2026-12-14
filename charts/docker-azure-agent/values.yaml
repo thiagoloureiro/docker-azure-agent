@@ -1,0 +1,40 @@
+replicaCount: 1
+
+# Recreate keeps a single privileged daemon during upgrades.
+updateStrategy: Recreate
+
+image:
+  repository: thiagoguaru/docker-azure-agent-dind
+  tag: "1.0.112"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# The inner dockerd needs a privileged pod. The namespace must allow it
+# (pod-security.kubernetes.io/enforce=privileged).
+azure:
+  # https://dev.azure.com/YOUR_ORG
+  url: ""
+  pool: Default
+  # Leave empty so each pod registers with its own name.
+  agentName: ""
+  # Set to create the token secret. Otherwise set existingSecret.
+  token: ""
+  existingSecret: ""
+  # Key inside the secret. The file is mounted at /azp/secret/<key>.
+  secretKey: token
+  # Optional override. Empty uses linux-musl-x64 or linux-musl-arm64 from the node.
+  targetArch: ""
+
+docker:
+  storage:
+    sizeLimit: ""
+
+terminationGracePeriodSeconds: 300
+
+resources:
+  requests:
+    cpu: "1"
+    memory: 2Gi
+  limits:
+    memory: 4Gi

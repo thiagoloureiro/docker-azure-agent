@@ -1,0 +1,64 @@
+{{ include "docker-azure-agent.validate" . }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "docker-azure-agent.fullname" . }}
+  labels:
+    {{- include "docker-azure-agent.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: {{ .Values.updateStrategy }}
+  selector:
+    matchLabels:
+      {{- include "docker-azure-agent.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "docker-azure-agent.selectorLabels" . | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: agent
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: AZP_URL
+              value: {{ .Values.azure.url | quote }}
+            - name: AZP_POOL
+              value: {{ .Values.azure.pool | quote }}
+            - name: AZP_TOKEN_FILE
+              value: {{ include "docker-azure-agent.tokenFile" . | quote }}
+            {{- if .Values.azure.agentName }}
+            - name: AZP_AGENT_NAME
+              value: {{ .Values.azure.agentName | quote }}
+            {{- end }}
+            {{- if .Values.azure.targetArch }}
+            - name: TARGETARCH
+              value: {{ .Values.azure.targetArch | quote }}
+            {{- end }}
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: azp-token
+              mountPath: /azp/secret
+              readOnly: true
+            - name: docker-graph
+              mountPath: /var/lib/docker
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: azp-token
+          secret:
+            secretName: {{ include "docker-azure-agent.secretName" . }}
+            defaultMode: 0444
+        - name: docker-graph
+          emptyDir:
+            {{- if .Values.docker.storage.sizeLimit }}
+            sizeLimit: {{ .Values.docker.storage.sizeLimit }}
+            {{- end }}

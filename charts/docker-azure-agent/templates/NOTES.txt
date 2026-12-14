@@ -1,0 +1,12 @@
+Azure Pipelines agent {{ include "docker-azure-agent.fullname" . }} is installing into pool {{ .Values.azure.pool | quote }}.
+
+The namespace must allow privileged pods:
+
+  kubectl label namespace {{ .Release.Namespace }} \
+    pod-security.kubernetes.io/enforce=privileged \
+    pod-security.kubernetes.io/warn=privileged \
+    pod-security.kubernetes.io/audit=privileged --overwrite
+
+Logs:
+
+  kubectl logs -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }} -f
