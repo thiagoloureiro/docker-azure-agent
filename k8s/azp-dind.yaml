@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: azure-pipelines
+  labels:
+    # dockerd inside the pod needs a privileged container.
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: azp-agent
+  namespace: azure-pipelines
+data:
+  AZP_URL: https://dev.azure.com/YOUR_ORG
+  AZP_POOL: Default
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: azp-token
+  namespace: azure-pipelines
+stringData:
+  # PAT with Agent Pools (read & manage) on the organization.
+  token: REPLACE_WITH_PAT
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: azp-dind
+  namespace: azure-pipelines
+  labels:
+    app: azp-dind
+spec:
+  replicas: 1
+  # One privileged daemon per pod. Recreate avoids a second copy during rollout.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: azp-dind
+  template:
+    metadata:
+      labels:
+        app: azp-dind
+    spec:
+      terminationGracePeriodSeconds: 300
+      automountServiceAccountToken: false
+      containers:
+        - name: azp-dind
+          image: azp-dind:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: azp-agent
+          env:
+            - name: AZP_TOKEN_FILE
+              value: /azp/secret/token
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: azp-token
+              mountPath: /azp/secret
+              readOnly: true
+            - name: docker-graph
+              mountPath: /var/lib/docker
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+            limits:
+              memory: 4Gi
+      volumes:
+        - name: azp-token
+          secret:
+            secretName: azp-token
+            defaultMode: 0444
+        - name: docker-graph
+          emptyDir: {}

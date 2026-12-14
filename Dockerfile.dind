@@ -13,6 +13,8 @@ RUN apk add --no-cache \
     su-exec \
     tar
 
+RUN apk update && apk upgrade
+
 WORKDIR /azp
 
 COPY start.sh /azp/start.sh
