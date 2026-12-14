@@ -1,0 +1,61 @@
+name: Update chart image
+
+on:
+  schedule:
+    # 12:00 UTC every day. GitHub may start the job a few minutes late.
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-chart-image
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+
+      - id: bump
+        run: python3 scripts/update-chart-image.py
+
+      - name: Package chart
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.bump.outputs.chart_version }}
+        run: |
+          mkdir -p /tmp/chart
+          helm package charts/docker-azure-agent -d /tmp/chart
+          helm repo index /tmp/chart \
+            --url "https://github.com/${{ github.repository }}/releases/download/v${VERSION}" \
+            --merge index.yaml
+          cp /tmp/chart/index.yaml index.yaml
+          cp /tmp/chart/index.yaml charts/index.yaml
+
+      - name: Publish
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.chart_version }}
+          TAG: ${{ steps.bump.outputs.image_tag }}
+          REPOSITORY: ${{ steps.bump.outputs.image_repository }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            charts/docker-azure-agent/Chart.yaml \
+            charts/docker-azure-agent/values.yaml \
+            index.yaml \
+            charts/index.yaml
+          git commit -m "Update chart to ${REPOSITORY}:${TAG}."
+          git push
+          gh release create "v${VERSION}" "/tmp/chart/docker-azure-agent-${VERSION}.tgz" \
+            --title "v${VERSION}" \
+            --notes "Updates the chart image to \`${REPOSITORY}:${TAG}\`."
