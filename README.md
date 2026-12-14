@@ -51,7 +51,7 @@ kubectl label namespace azure-pipelines \
 ```
 
 ```bash
-helm repo add docker-azure-agent https://thiagoloureiro.github.io/docker-azure-agent/charts
+helm repo add docker-azure-agent https://thiagoloureiro.github.io/docker-azure-agent
 helm repo update
 
 helm install azp-dind docker-azure-agent/docker-azure-agent \
