@@ -9,15 +9,6 @@ metadata:
     pod-security.kubernetes.io/warn: privileged
 ---
 apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: azp-agent
-  namespace: azure-pipelines
-data:
-  AZP_URL: https://dev.azure.com/YOUR_ORG
-  AZP_POOL: Default
----
-apiVersion: v1
 kind: Secret
 metadata:
   name: azp-token
@@ -50,12 +41,13 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: azp-dind
-          image: azp-dind:local
+          image: thiagoguaru/docker-azure-agent-dind
           imagePullPolicy: IfNotPresent
-          envFrom:
-            - configMapRef:
-                name: azp-agent
           env:
+            - name: AZP_URL
+              value: https://dev.azure.com/thiagoguaru
+            - name: AZP_POOL
+              value: k8s
             - name: AZP_TOKEN_FILE
               value: /azp/secret/token
           securityContext:
