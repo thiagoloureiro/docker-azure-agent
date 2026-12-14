@@ -1,33 +1,26 @@
 FROM docker:dind
-ENV TARGETARCH="linux-x64"
-# Also can be "linux-arm", "linux-arm64".
 
-RUN apk update && apk upgrade
-RUN apk add --no-cache curl git jq icu-libs
+# Alpine image: dind-entrypoint.sh picks linux-musl-x64 or linux-musl-arm64
+# unless TARGETARCH is set at runtime. Run the container with --privileged.
 
 RUN apk add --no-cache \
-  bash \
-  curl \
-  jq \
-  tar \
-  coreutils \
-  icu-libs \
-  ca-certificates \
-  su-exec \
-  shadow
+    bash \
+    ca-certificates \
+    curl \
+    git \
+    icu-libs \
+    jq \
+    su-exec \
+    tar
 
+WORKDIR /azp
 
-WORKDIR /azp/
+COPY start.sh /azp/start.sh
+COPY dind-entrypoint.sh /usr/local/bin/dind-entrypoint.sh
+RUN chmod +x /azp/start.sh /usr/local/bin/dind-entrypoint.sh \
+    && adduser -D -h /home/agent -s /bin/bash agent \
+    && addgroup agent docker \
+    && chown -R agent:agent /azp /home/agent
 
-COPY ./start.sh ./
-RUN chmod +x ./start.sh
-
-# Create agent user and set up home directory
-RUN adduser -D -h /home/agent agent
-RUN chown -R agent:agent /azp /home/agent
-
-USER agent
-# Another option is to run the agent as root.
-#ENV AGENT_ALLOW_RUNASROOT="true"
-
-ENTRYPOINT [ "./start.sh" ]
+# dockerd stays root. The entrypoint drops to `agent` before start.sh.
+ENTRYPOINT ["docker-init", "--", "/usr/local/bin/dind-entrypoint.sh"]
