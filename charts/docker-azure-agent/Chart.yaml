@@ -2,8 +2,8 @@ apiVersion: v2
 name: docker-azure-agent
 description: Azure Pipelines self-hosted agent with Docker-in-Docker
 type: application
-version: 0.1.5
-appVersion: "1.0.120"
+version: 0.1.6
+appVersion: "1.0.121"
 icon: https://thiagoloureiro.github.io/docker-azure-agent/logo.png
 home: https://github.com/thiagoloureiro/docker-azure-agent
 sources:
