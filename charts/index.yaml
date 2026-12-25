@@ -2,6 +2,23 @@ apiVersion: v1
 entries:
   docker-azure-agent:
   - apiVersion: v2
+    appVersion: 1.0.131
+    created: "2026-12-25T18:14:45.277035065Z"
+    description: Azure Pipelines self-hosted agent with Docker-in-Docker
+    digest: 6b07fcd2b7e0a3dc2ec9d01db3568642c05d7b3e9439c634416db18afc53c28a
+    home: https://github.com/thiagoloureiro/docker-azure-agent
+    icon: https://thiagoloureiro.github.io/docker-azure-agent/logo.png
+    maintainers:
+    - name: thiagoloureiro
+      url: https://github.com/thiagoloureiro
+    name: docker-azure-agent
+    sources:
+    - https://github.com/thiagoloureiro/docker-azure-agent
+    type: application
+    urls:
+    - https://github.com/thiagoloureiro/docker-azure-agent/releases/download/v0.1.15/docker-azure-agent-0.1.15.tgz
+    version: 0.1.15
+  - apiVersion: v2
     appVersion: 1.0.130
     created: "2026-12-24T18:13:10.635952704Z"
     description: Azure Pipelines self-hosted agent with Docker-in-Docker
@@ -255,4 +272,4 @@ entries:
     urls:
     - https://github.com/thiagoloureiro/docker-azure-agent/releases/download/v0.1.0/docker-azure-agent-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T18:13:10.635598435Z"
+generated: "2026-12-25T18:14:45.276725481Z"
