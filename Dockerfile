@@ -11,8 +11,9 @@ RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash
 
 # Azure CLI vendors pinned copies of these in /opt/az. pyOpenSSL 26.2.0
 # rejects cryptography newer than 48, so 26.4.0 has to move with it.
-# cryptography 50.0.2, urllib3 2.8.0, and setuptools 84.2.1 clear the
-# current advisories (CVE-2026-69247, GHSA-8988-9cw3-xx77, CVE-2026-59890).
+# cryptography 50.0.2, urllib3 2.8.0, setuptools 84.2.1, and semver 3.1.3
+# clear the current advisories (CVE-2026-69247, GHSA-8988-9cw3-xx77,
+# CVE-2026-59890, CVE-2026-140095).
 RUN /opt/az/bin/python3 -m pip install --no-cache-dir --upgrade --root-user-action=ignore \
       'PyJWT==2.15.1' \
       'oauthlib==4.0.1' \
@@ -20,6 +21,7 @@ RUN /opt/az/bin/python3 -m pip install --no-cache-dir --upgrade --root-user-acti
       'pyOpenSSL==26.4.0' \
       'urllib3==2.8.0' \
       'setuptools==84.2.1' \
+      'semver==3.1.3' \
  && az version \
  && /opt/az/bin/python3 - <<'PY'
 import importlib.metadata as m
@@ -36,6 +38,7 @@ expected = {
     "pyopenssl": "26.4.0",
     "urllib3": "2.8.0",
     "setuptools": "84.2.1",
+    "semver": "3.1.3",
 }
 found = {}
 for dist in m.distributions():
