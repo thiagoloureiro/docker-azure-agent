@@ -5,7 +5,7 @@ updateStrategy: Recreate
 
 image:
   repository: thiagoguaru/docker-azure-agent-dind
-  tag: "1.0.138"
+  tag: "1.0.139"
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
